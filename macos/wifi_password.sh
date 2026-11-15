@@ -78,10 +78,10 @@ remove_password() {
     exit 10
   fi
   log.stat "Removing password for network $ssid ..."
-  #security delete-generic-password -l $ssid
+  security delete-generic-password -l $ssid
 
   log.stat "Removing $ssid from WiFi settings on interface $iface ..."
-  #networksetup -removepreferredwirelessnetwork $iface $ssid
+  networksetup -removepreferredwirelessnetwork $iface $ssid
   exit 0
 }
 
