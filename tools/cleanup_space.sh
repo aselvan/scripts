@@ -178,7 +178,7 @@ do_cleanup() {
 
 create_html_log() {
   cat $std_header| sed -e "$sed_st"  > $html_file
-  echo "<body><h2>Cleanup Log run</h2><pre>" >> $html_file
+  echo "<h2>Cleanup Log run</h2><pre>" >> $html_file
   # copy log file content to html file after striping ansi color code
   cat $my_logfile | sed 's/\x1b\[[0-9;]*m//g'  >> $html_file
   echo "</pre>" >> $html_file
