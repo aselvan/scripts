@@ -65,7 +65,7 @@ write_html() {
   # prepare the HTML file for website
   log.debug "creating HTML file ($html_file) ..."
   cat $std_header| sed -e "$sed_st"  > $html_file
-  echo "<body><pre>" >> $html_file
+  echo "<pre>" >> $html_file
   echo "<h3>$my_version --- Simple packet loss measure using ping</h3>" >> $html_file
   if [ $packet_loss_only -eq 1 ] ; then
     tac $ping_output |grep -v "0% packet loss"  >> $html_file

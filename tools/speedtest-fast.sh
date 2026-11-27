@@ -106,7 +106,7 @@ write_html() {
   # prepare the HTML file for website
   log.stat "creating HTML file ($html_file) ..."
   cat $std_header| sed -e "$sed_st"  > $html_file
-  echo "<body><pre>" >> $html_file
+  echo "<pre>" >> $html_file
   echo "<h3>$my_version --- bandwidth test measured by netflix provided fast.com </h3>" >> $html_file
   echo "<b>Current speed:</b> $dl Mbps <br>" >> $html_file
   echo "<b>Average of last $nrun runs:</b> $average Mbps<br><br>" >>$html_file

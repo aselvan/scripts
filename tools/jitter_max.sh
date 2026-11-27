@@ -71,7 +71,7 @@ write_html() {
   # prepare the HTML file for website
   log.debug "creating HTML file ($html_file) ..."
   cat $std_header| sed -e "$sed_st"  > $html_file
-  echo "<body><pre>" >> $html_file
+  echo "<pre>" >> $html_file
   echo "<h3>$my_version --- max average jitter along source & destination as measured by mtr </h3>" >> $html_file
   echo "<b>Source:</b>      $my_ip<br>" >> $html_file
   echo "<b>Destination:</b> $server <br>" >> $html_file

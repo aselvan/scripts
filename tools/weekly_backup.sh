@@ -86,7 +86,7 @@ EOF
 
 create_html_log() {
   cat $std_header| sed -e "$sed_st"  > $html_file
-  echo "<body><pre>" >> $html_file
+  echo "<pre>" >> $html_file
   cat $my_logfile  >> $html_file
   echo "</pre>" >> $html_file
 
