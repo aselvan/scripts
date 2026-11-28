@@ -26,6 +26,8 @@ log_file=$home_dir/speed_test.txt
 log_file_reverse=$home_dir/speed_test_reverse.txt
 html_file=$home_dir/speed_test.html
 std_header=$www_root/std_header.html
+std_footer=/var/www/std_footer.html
+
 line_count=0
 total=0
 average=0
@@ -135,12 +137,16 @@ average=$(echo "$total / $nrun"|/usr/bin/bc)
 # prepare the HTML file for website
 echo "[INFO] creating HTML file ($html_file) ..." |/usr/bin/tee -a $run_logfile
 cat $std_header| sed -e "$sed_st"  > $html_file
-echo "<body><pre>" >> $html_file
+echo "<pre>" >> $html_file
 echo "<h2>Speed Test: Measured with speedtest-cli tool</h2>" >> $html_file
 echo "<h3>$speedtest_bin $speedtest_opt</h3>" >> $html_file
 echo "<h3>Average of last $nrun runs: $average Mbps</h3>" >>$html_file
 tac $log_file  >> $html_file
-echo "</pre></body></html>" >> $html_file
+
+echo "</pre>" >> $html_file
+# write footer (takes care of ending body/html tags
+cat $std_footer >> $html_file
+
 mv $html_file ${www_root}/.
 
 # finally, mail if we found speed is lower than the low_speed threshold
