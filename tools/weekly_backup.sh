@@ -122,7 +122,7 @@ do_backup() {
   df -h $usb_mount >> $my_logfile 2>&1
   free_space=`df -h $usb_mount|awk '$5 ~ /[0-9]/ {print $4}'`
   used_percent=`df -h $usb_mount|awk '$5 ~ /[0-9]/ {print $5}'|sed 's/%//g'`
-  echo "Free space left in device: <b><font color=\"blue\">$free_space</font></b>" >> $my_logfile
+  echo "Free space left in device: <b><font color=\"#facc15\">$free_space</font></b>" >> $my_logfile
   if [ $used_percent -gt $space_limit_percent ] ; then
     free_percent=`expr 100 - $used_percent`
     echo "<b><font color=\"red\">WARNING: low on space, only ${free_percent}% left on device</font></b>" >> $my_logfile
@@ -207,7 +207,7 @@ backup_device() {
     echo "    ERROR: ${keyval[0]} backup failed!" >> $my_logfile
     backup_status=1
   fi
-  echo "Total elapsed time: <b><font color=\"blue\">$(($SECONDS - $device_start_time))</font></b> seconds." >> $my_logfile
+  echo "Total elapsed time: <b><font color=\"#facc15\">$(($SECONDS - $device_start_time))</font></b> seconds." >> $my_logfile
   echo "" >> $my_logfile
 }
 
@@ -275,13 +275,13 @@ fi
 # mail good if all backup devices are successful, otherwise even if one fails send bad mail
 echo "" >> $my_logfile
 if [ $backup_status -eq 0 ] ; then
-    echo "<b>Backup Result:</b> <b><font color=\"blue\">SUCCESS</font></b> on all devices" >> $my_logfile
+    echo "<b>Backup Result:</b> <b><font color=\"#facc15\">SUCCESS</font></b> on all devices" >> $my_logfile
 else
     echo "<b>Backup Result:</b> <b><font color=\"red\">FAILED</font></b> on one or more devices" >> $my_logfile
 fi
 echo "<b>Start time:</b> $start_timestamp" >> $my_logfile
 echo "<b>End time:  </b> `date`" >> $my_logfile
-echo "<b>Total backup runtime:</b><font color=\"blue\">$(elapsed_time)</font>" >> $my_logfile
+echo "<b>Total backup runtime:</b><font color=\"#facc15\">$(elapsed_time)</font>" >> $my_logfile
 
 # mail the report 
 send_mail "$backup_status" "$my_logfile"
