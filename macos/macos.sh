@@ -892,6 +892,17 @@ do_battery() {
   local elapsed=$(( $(date +%s) - $(date -j -f "%Y-%m-%d %H:%M:%S %z" "$last" +%s) )) 
   local s=$(printf "%02d:%02d:%02d\n" $((elapsed/3600)) $((elapsed%3600/60)) $((elapsed%60)))
   log.stat "  On battery: $s (HH:MM:SS)"
+
+  local charger_data=$(ioreg -r -n AppleSmartBattery | awk -F'"' '/"AdapterDetails" = \{/ {
+  for (i=1; i<=NF; i++) {
+    if ($i == "Current") cur = substr($(i+1), 2, length($(i+1))-2) + 0
+    if ($i == "AdapterVoltage") volt = substr($(i+1), 2, length($(i+1))-2) + 0
+    if ($i == "Watts") watts = substr($(i+1), 2, length($(i+1))-2) + 0
+  }
+  printf "Watts: %dW ; Current=%.2fA ; Voltage=%.0fV\n", watts, cur / 1000, volt / 1000
+  }')
+  log.stat "Charger status (negotiated):"
+  log.stat "  $charger_data"
 }
 
 do_airplay() {
