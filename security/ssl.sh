@@ -17,10 +17,11 @@
 #   Dec 12, 2024 --- Option to save the SSL cert to a file
 #   Dec 26, 2024 --- Check for openSSL as opposed to LibreSSL, renamed to ssl.sh
 #   Sep 17, 2025 --- Added view option
+#   Dec 04, 2026 --- Fixed intermediate cert validation, added check for ECDSA P-256
 ################################################################################
 
 # version format YY.MM.DD
-version=25.09.17
+version=26.12.04
 my_name="`basename $0`"
 my_version="`basename $0` v$version"
 my_title="Download and validate SSL certs of a server"
@@ -44,7 +45,7 @@ last_cert_name=""
 ssl_cert_file=""
 openssl_version_string="OpenSSL"
 command_name=""
-supported_commands="validate|extract|view"
+supported_commands="validate|extract|view|p256"
 
 
 usage() {
@@ -63,8 +64,9 @@ Usage: $my_name [options]
   -h           ---> print usage/help
 
 Supported commands: $supported_commands  
-example: $my_name -c validate -s google.com -o "-enddate -issuer"
-example: $my_name -c extract google.com -x ~/Desktop/cert.pem"
+  $my_name -c validate -s google.com -o "-enddate -issuer"
+  $my_name -c extract google.com -x ~/Desktop/google.pem"
+  $my_name -c p256 vulnerable.com  # warn if the website uses a deprecated ECDSA P-256 (Mar 15, 2027) 
   
 EOF
   exit 0
@@ -103,9 +105,7 @@ list_ssl_chain() {
   done
 }
 
-validate_ssl_chain() {
-  log.stat "Validating SSL cert chain for server: $server"
-
+extract_intermediary_certs() {
   # make sure there aren't any old *.pem siting around from prev runs
   rm -f ${pem_path_prefix}*.pem
   
@@ -118,23 +118,65 @@ validate_ssl_chain() {
     log.error "  Error reading certs from server $server ... exiting"
     exit 2
   fi
-
-  local list=""
   first_cert_name="${pem_path_prefix}_1.pem"
-  for f in `ls $ls_opt ${pem_path_prefix}_?.pem` ; do
-    list="$list $f"
-    last_cert_name=$f
-  done
-  cat $list > ${pem_path_prefix}_all.pem
+}
 
-  # validate
-  openssl verify ${pem_path_prefix}_all.pem >> $my_logfile 2>&1
-  if [ $? -ne 0 ] ; then
-    log.error "\tWARNING: At least one intermediate cert in the cert chain is invalid!"
+extract_name() {
+  # extract the name from pem and return
+  local c=$1
+  name=$(openssl x509 -in $c -noout -subject | sed -n 's/.*CN[[:space:]]*=[[:space:]]*\([^,/]*\).*/\1/p')
+  echo $name
+}
+
+validate_ssl_chain() {
+  local invalid_cert=0
+  log.stat "Validating SSL cert chain for server: $server"
+
+  extract_intermediary_certs
+
+  # go through the certificate chain files and validate each intermediate cert
+  for cert in `ls $ls_opt ${pem_path_prefix}_?.pem` ; do
+    untrusted=()
+    for other in ${pem_path_prefix}_?.pem ; do
+      [ "$other" != "$cert" ] && untrusted+=(-untrusted "$other")
+    done
+    openssl verify "${untrusted[@]}" "$cert" >/dev/null 2>&1 
+    if [ $? -ne 0 ] ; then
+      log.warn "  The intermediary cert '$(extract_name $cert)' faild verification!"
+      invalid_cert=1
+    fi
+    last_cert_name=$cert
+  done
+  
+  if [ $invalid_cert -eq 0 ] ; then
+    log.stat  "  All intermediate SSL certs are valid ($server)" $green
   else
-    log.stat  "\tSSL certs are valid for: $server" $green
+    log.error "  WARNING: One or more intermediate certs are invalid ($server)"
   fi
 }
+
+check_p256() {
+  local invalid_cert=0  
+  log.stat "Checking use of deprecated ECDSA P-256 (Mar 15, 2027)"
+  
+  extract_intermediary_certs
+
+  for cert in `ls $ls_opt ${pem_path_prefix}_?.pem` ; do
+    openssl x509 -in $cert -noout -text | grep -q prime256v1
+    if [ $? -eq 0 ] ; then
+      log.warn "  The intermediary cert '$(extract_name $cert)' using deprecated ECDSA P-256"
+      invalid_cert=1      
+    fi
+  done
+  
+  if [ $invalid_cert -eq 0 ] ; then
+    log.stat  "  No intermediate cert found with deprecated ECDSA P-256 ($server)" $green
+  else
+    log.error "  WARNING: One or more intermediate cert found with deprecated ECDSA P-256 ($server)"
+  fi
+
+}
+
 
 # validate Subject Alternative Name (SAN)
 validate_san() {
@@ -157,9 +199,9 @@ validate_san() {
   fi
 
   if [ "${match_found}" = true ]; then
-    log.stat  "\tThe CN name ($subject) matches $server" $green
+    log.stat  "  The CN name ($subject) matches $server" $green
   else
-    log.error "\tWARNING: CN ($subject) failed to match $server"
+    log.error "  WARNING: CN ($subject) failed to match $server"
   fi
 }
 
@@ -186,7 +228,6 @@ additional_options() {
 }
 
 extract_ssl_cert() {
-  #echo | openssl s_client -connect ${server}:443 2>&1 | sed -ne '/-BEGIN CERTIFICATE-/,/-END CERTIFICATE-/p' >$ssl_cert_file
   log.stat "\tExtracting the cert to the file: $ssl_cert_file"
   echo | openssl s_client -connect ${server}:443 -showcerts 2>/dev/null >$ssl_cert_file
 }
@@ -266,6 +307,9 @@ case $command_name in
     validate_san
     additional_options
     validate_expiry
+    ;;
+  p256)
+    check_p256
     ;;
   extract)
     if [ -z $ssl_cert_file ] ; then
