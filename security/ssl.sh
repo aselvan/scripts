@@ -162,7 +162,7 @@ check_p256() {
   extract_intermediary_certs
 
   for cert in `ls $ls_opt ${pem_path_prefix}_?.pem` ; do
-    openssl x509 -in $cert -noout -text | grep -q prime256v1
+    openssl x509 -in $cert -noout -text | egrep -q 'prime256v1|secp256r1'
     if [ $? -eq 0 ] ; then
       log.warn "  The intermediary cert '$(extract_name $cert)' using deprecated ECDSA P-256"
       invalid_cert=1      
