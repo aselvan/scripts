@@ -19,10 +19,11 @@
 #   Jan 13, 2023 --- Original version
 #   Mar 1,  2025 --- Moved megapixel function & made it command based vs options
 #   Mar 15, 2026 --- Print both calcualted and metadata based megapixel
+#   Dec 12, 2026 --- Added option to reverse/forward creation time by HH:MM or HH
 ################################################################################
 
 # version format YY.MM.DD
-version=26.03.15
+version=26.12.12
 my_name="`basename $0`"
 my_version="`basename $0` v$version"
 my_title="Wrapper script to prints various metadata."
@@ -33,9 +34,9 @@ default_scripts_github=$HOME/src/scripts.github
 scripts_github=${SCRIPTS_GITHUB:-$default_scripts_github}
 
 # commandline options
-options="c:a:p:vh?"
+options="c:a:p:t:vh?"
 command_name="date"
-supported_commands="geo|date|megapixel|zap|camera"
+supported_commands="geo|date|megapixel|zap|camera|adjtime"
 format_file="/tmp/$(echo $my_name|cut -d. -f1).fmt"
 format_file_string=""
 source_path=""
@@ -44,6 +45,7 @@ width=1
 height=1
 megapixel=0
 million=1000000
+time_adjustment=""
 
 # ensure path for cron runs (prioritize usr/local first)
 export PATH="/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH"
@@ -65,6 +67,7 @@ example(s):
   $my_name -c geo -p /path/*.jpg
   $my_name -c megapizel -p file.jpg
   $my_name -c megapizel -a 1024x768 # shows would be megapixel value for image of that size
+  $my_name -c adjtime -t "+=HH:MM"  # += to forward =- to reverse, time can be HH or HH:MM
 
 EOF
   exit 0
@@ -147,6 +150,19 @@ zap_metadata() {
   exiftool -quiet -f -m -all= -overwrite_original $source_path >> $my_logfile 2>&1
 }
 
+adj_time() {
+  check_req_args
+  if [ -z "$time_adjustment" ] ; then
+    log.error "adjtime command needs time offset, see usage"
+    usage
+  fi
+  
+  log.debug "time offset: $time_adjustment"
+  exiftool -quiet -alldates${time_adjustment} -overwrite_original $source_path
+  log.stat "All done, run reset_file_timestamp.sh to update file time to match"
+}
+
+
 # -------------------------------  main -------------------------------
 # First, make sure scripts root path is set, we need it to include files
 if [ ! -z "$scripts_github" ] && [ -d $scripts_github ] ; then
@@ -178,6 +194,9 @@ while getopts $options opt; do
     a)
       arg="$OPTARG"
       ;;
+    t)
+      time_adjustment="$OPTARG"
+      ;;
     v)
       verbose=1
       ;;
@@ -206,6 +225,9 @@ case $command_name in
     ;;
   zap)
     zap_metadata
+    ;;
+  adjtime)
+    adj_time
     ;;
   *)
     log.error "Invalid command: $command_name"
