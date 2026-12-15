@@ -19,10 +19,11 @@
 #   Jan 25, 2025 --- Added lstype, lsmedia etc.
 #   Jul 14, 2025 --- Added help syntax for commands with args
 #   Jan 3,  2026 --- Added manpage, added reduce command
+#   Dec 15, 2026 --- Added info message to knock command
 ################################################################################
 
 # version format YY.MM.DD
-version=26.01.11
+version=26.12.15
 my_name="`basename $0`"
 my_version="`basename $0` v$version"
 my_title="Misl util tools wrapper all in one place"
@@ -234,19 +235,37 @@ function do_knock() {
     log.stat "Usage: $my_name -c $command_name -s <host:port> # does port knocking on host:port " $black
     exit 1
   fi
-
+  
+  # knock client fwknop
   check_installed fwknop
 
   local host="${host_port%%:*}"
   local port="${host_port##*:}"
   if [ "$port" == "$host" ] ; then
-    port=1863
-    log.stat "\tPort not specified, using $port ..."
+    log.error "ERROR: required argment (port) missing, try with host:port"
+    log.stat  "hint: home port is 'lost river number'"
+    exit 99
   fi
+
   # determine our egress (i.e. -R option on fwknop is not working so doing it ourself)
   local myip=`curl -s https://ifconfig.me`
-  log.stat "\tRunning knock sequence on $host to open port# $port for $myip ..."
+  if [ -z "$myip" ] ; then
+    log.error "ERROR: unable to determine your egress IP!"
+    log.error "Check if curl installed (or) check the output of 'curl -s https://ifconfig.me'"
+    exit 98
+  fi
+
+  log.stat "Running knock sequence on $host to open port# $port for $myip ..."
+  log.stat "Enter your knockd password when prompted"
   fwknop -A tcp/$port -a $myip -D $host
+  if [ $? -ne 0 ] ; then
+    log.error ">>> Knock Failed! <<<"
+  else
+    log.stat ">>> Knock complete <<<"
+    log.stat "You can run ssh or scp as shown below"
+    log.stat "  ssh -p${port} ssh_user@${host}"
+    log.stat "  scp -rp -P${port} <local_path> ssh_user@${host}:/<remote_path>"
+  fi
 }
 
 function do_resize() {
