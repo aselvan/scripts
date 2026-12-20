@@ -39,7 +39,7 @@ SCRIPTS_GITHUB_PATH="$SCRIPTS_GITHUB/tools:$SCRIPTS_GITHUB/macos:$SCRIPTS_GITHUB
 
 # GO lang
 export GOPATH=$HOME/go-workspace
-export GOROOT=/usr/local/opt/go/libexec
+export GOROOT="${BREW_HOME}/opt/go/libexec"
 RUST_CARGO=$HOME/.cargo/bin
 
 # Finally, "the PATH" --- includes everything from above
