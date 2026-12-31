@@ -30,7 +30,7 @@
 ################################################################################
 
 # version format YY.MM.DD
-version=25.02.05
+version=26.12.31
 my_name="`basename $0`"
 my_version="`basename $0` v$version"
 my_title="add metadata (for now just owner,artist,copyright) to one or more destination files"
@@ -53,10 +53,10 @@ dest_path=""
 file_list=""
 skip_tag="-wm cg"
 
-# defaukt metadata
+# default metadata
 artist="Arul Selvan"
 owner="Arul Selvan"
-copyright="Copyright (c) 2023-2026 SelvanSoft, LLC."
+copyright="Copyright (c) 2023-2027 SelvanSoft, LLC."
 description="Media by SelvanSoft, LLC."
 
 usage() {
