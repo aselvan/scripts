@@ -17,10 +17,11 @@
 #   Feb 11, 2024 --- Added code to write html file optionally.
 #   Jul 28, 2025 --- Added additional excludes and changed default path on macOS
 #   Nov 12, 2026 --- Changed to use API for downloading urlhaus.ndb as it is manated.
+#   Dec 31, 2026 --- Added more dir to exclude list
 #
 
 # version format YY.MM.DD
-version=26.11.12
+version=26.12.31
 my_name="`basename $0`"
 my_version="`basename $0` v$version"
 my_title="Sample script"
