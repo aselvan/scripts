@@ -38,7 +38,7 @@ export PATH="/bin:/usr/bin:/sbin:/usr/sbin:/usr/local/bin:/opt/homebrew/bin:$PAT
 
 # TODO:
 # Customize these to fit your needs (these are specific to my needs), the rest should be generic
-exclude_dirs="\.Trash|\.Trashes|\.Spotlight-V100|index.spotlightV3|var|dev|private|xarts|CloudStorage|CrashReporter|views|com.apple.mail|creditexpert|javanetexamples|ice|work|VirtualBoxVMs|android|medical_records|react-tutorial|gdrive|configs|google-backup|raspberrypi|offline-videos|Movies|\.svn|\.ak|\.npm/_cacache|virtual-images|Volumes|Movies|Library/Containers"
+exclude_dirs="\.Trash|\.Trashes|\.Spotlight-V100|index.spotlightV3|var|dev|private|xarts|CloudStorage|CrashReporter|views|com.apple.mail|creditexpert|javanetexamples|ice|work|VirtualBoxVMs|android|medical_records|react-tutorial|gdrive|configs|google-backup|raspberrypi|offline-videos|Movies|\.svn|\.ak|\.npm/_cacache|virtual-images|Volumes|Movies|Library/Containers|Library/Group Containers|Library/Daemon Containers|Library/DuetExpertCenter|Library/Biome/streams"
 macos_unreadable="com.apple.homed.notbackedup.plist|com.apple.homed.plist|com.apple.mail-shared.plist|com.apple.AddressBook.plist"
 chrom_plugin_excludes="urlhaus-filter-online.txt"
 misl_excludes="vc56g_exfat.hc"
