@@ -30,7 +30,7 @@
 ################################################################################
 
 # version format YY.MM.DD
-version=26.12.31
+version=27.01.01
 my_name="`basename $0`"
 my_version="`basename $0` v$version"
 my_title="add metadata (for now just owner,artist,copyright) to one or more destination files"
@@ -56,8 +56,9 @@ skip_tag="-wm cg"
 # default metadata
 artist="Arul Selvan"
 owner="Arul Selvan"
-copyright="Copyright (c) 2023-2027 SelvanSoft, LLC."
+copyright="Copyright (c) 2023-2027 selvans.net|selvansoft.com"
 description="Media by SelvanSoft, LLC."
+website="https://selvansoft.com"
 
 usage() {
   cat << EOF
@@ -165,6 +166,6 @@ for fname in ${file_list} ;  do
     continue
   fi
   log.stat "Adding owner/copyright info & reseting OS timestamp of '$fname' ..." $green
-  exiftool $exiftool_opt -artist="$artist" -copyright="$copyright" -ownername="$owner" -ImageDescription="$description" -overwrite_original $fname 2>&1 >> $my_logfile
+  exiftool $exiftool_opt -artist="$artist" -copyright="$copyright" -ownername="$owner" -ImageDescription="$description"  -XMP-iptcCore:CreatorWorkURL="$website" -XMP-dc:Creator="$owner" -overwrite_original $fname 2>&1 >> $my_logfile
   reset_os_timestamp $fname
 done
